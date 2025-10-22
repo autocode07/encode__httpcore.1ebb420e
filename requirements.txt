@@ -19,7 +19,7 @@ wheel==0.37.0
 
 # Tests & Linting
 anyio==3.3.4
-autoflake==1.4
+autoflake==2.3.1
 black==21.10b0
 coverage==5.5
 flake8==4.0.1
