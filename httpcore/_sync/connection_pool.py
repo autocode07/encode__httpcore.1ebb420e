@@ -183,6 +183,15 @@ class ConnectionPool(RequestInterface):
         return True
 
     def _close_expired_connections(self) -> None:
+        for idx, connection in reversed(list(enumerate(self._pool))):
+            if connection.is_idle() and pool_size > self._max_keepalive_connections:
+                connection.close()
+                self._pool.pop(idx)
+                pool_size -= 1
+
+        # If the pool size exceeds the maximum number of allowed keep-alive connections,
+        # then close off idle connections as required.
+        pool_size = len(self._pool)
         """
         Clean up the connection pool by closing off any connections that have expired.
         """
@@ -191,15 +200,6 @@ class ConnectionPool(RequestInterface):
             if connection.has_expired():
                 connection.close()
                 self._pool.pop(idx)
-
-        # If the pool size exceeds the maximum number of allowed keep-alive connections,
-        # then close off idle connections as required.
-        pool_size = len(self._pool)
-        for idx, connection in reversed(list(enumerate(self._pool))):
-            if connection.is_idle() and pool_size > self._max_keepalive_connections:
-                connection.close()
-                self._pool.pop(idx)
-                pool_size -= 1
 
     def handle_request(self, request: Request) -> Response:
         """
