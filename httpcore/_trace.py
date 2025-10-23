@@ -25,11 +25,11 @@ class Trace:
     ) -> None:
         if self.trace is not None:
             if exc_value is None:
-                info: dict = {"return_value": self.return_value}
-                self.trace(f"{self.name}.complete", info)
-            else:
                 info = {"exception": exc_value}
                 self.trace(f"{self.name}.failed", info)
+            else:
+                info: dict = {"return_value": self.return_value}
+                self.trace(f"{self.name}.complete", info)
 
     async def __aenter__(self) -> "Trace":
         if self.trace is not None:
