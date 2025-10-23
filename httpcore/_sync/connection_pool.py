@@ -156,14 +156,6 @@ class ConnectionPool(RequestInterface):
         if waiting and waiting[0] is not status:
             return False
 
-        # Reuse an existing connection if one is currently available.
-        for idx, connection in enumerate(self._pool):
-            if connection.can_handle_request(origin) and connection.is_available():
-                self._pool.pop(idx)
-                self._pool.insert(0, connection)
-                status.set_connection(connection)
-                return True
-
         # If the pool is currently full, attempt to close one idle connection.
         if len(self._pool) >= self._max_connections:
             for idx, connection in reversed(list(enumerate(self._pool))):
